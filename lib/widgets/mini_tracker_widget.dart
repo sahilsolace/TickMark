@@ -165,142 +165,153 @@ class MiniTrackerWidget extends StatelessWidget {
                 Expanded(
                   child: DragToMoveArea(
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                       child: ongoingTask != null
                           ? Row(
                               children: [
                                 // Task details
                                 Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      // Task title
-                                      Text(
-                                        ongoingTask.taskDescription,
-                                        style: TextStyle(
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w600,
-                                          color: isRunning ? AppColors.primaryGreen : AppColors.textDark,
-                                        ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                      const SizedBox(height: 4),
-                                      // Project chip & Billable tag
-                                      Row(
-                                        children: [
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                            decoration: BoxDecoration(
-                                              color: AppColors.primaryGreenLight,
-                                              borderRadius: BorderRadius.circular(4),
-                                            ),
-                                            child: Text(
-                                              ongoingTask.projectName.isNotEmpty
-                                                  ? ongoingTask.projectName
-                                                  : 'General',
-                                              style: const TextStyle(
-                                                fontSize: 10,
-                                                fontWeight: FontWeight.w600,
-                                                color: AppColors.primaryGreen,
-                                              ),
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: Alignment.centerLeft,
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        // Task title
+                                        Text(
+                                          ongoingTask.taskDescription,
+                                          style: TextStyle(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w600,
+                                            color: isRunning ? AppColors.primaryGreen : AppColors.textDark,
                                           ),
-                                          const SizedBox(width: 6),
-                                          if (ongoingTask.billable)
-                                            const Text(
-                                              '• Billable',
-                                              style: TextStyle(fontSize: 10, color: AppColors.textSecondary),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                        const SizedBox(height: 3),
+                                        // Project chip & Billable tag
+                                        Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Container(
+                                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                              decoration: BoxDecoration(
+                                                color: AppColors.primaryGreenLight,
+                                                borderRadius: BorderRadius.circular(4),
+                                              ),
+                                              child: Text(
+                                                ongoingTask.projectName.isNotEmpty
+                                                    ? ongoingTask.projectName
+                                                    : 'General',
+                                                style: const TextStyle(
+                                                  fontSize: 10,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: AppColors.primaryGreen,
+                                                ),
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
                                             ),
-                                        ],
-                                      ),
-                                    ],
+                                            const SizedBox(width: 6),
+                                            if (ongoingTask.billable)
+                                              const Text(
+                                                '• Billable',
+                                                style: TextStyle(fontSize: 10, color: AppColors.textSecondary),
+                                              ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
 
                                 const SizedBox(width: 10),
 
                                 // Timer display & controls
-                                Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  crossAxisAlignment: CrossAxisAlignment.end,
-                                  children: [
-                                    // Large Monospace Timer
-                                    Text(
-                                      ongoingTask.formattedDuration,
-                                      style: TextStyle(
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.w700,
-                                        fontFamily: 'monospace',
-                                        color: isRunning ? AppColors.primaryGreen : AppColors.textPrimary,
-                                        letterSpacing: 0.5,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 4),
-
-                                    // Controls: Play/Pause and Stop
-                                    Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        if (!isRunning)
-                                          InkWell(
-                                            onTap: () => controller.startOrResumeTimer(ongoingTask),
-                                            borderRadius: BorderRadius.circular(4),
-                                            child: Container(
-                                              padding: const EdgeInsets.all(5),
-                                              decoration: BoxDecoration(
-                                                color: AppColors.playBg,
-                                                borderRadius: BorderRadius.circular(4),
-                                              ),
-                                              child: const Icon(
-                                                Icons.play_arrow_rounded,
-                                                color: AppColors.playGreen,
-                                                size: 16,
-                                              ),
-                                            ),
-                                          )
-                                        else
-                                          InkWell(
-                                            onTap: () => controller.pauseActiveTimer(),
-                                            borderRadius: BorderRadius.circular(4),
-                                            child: Container(
-                                              padding: const EdgeInsets.all(5),
-                                              decoration: BoxDecoration(
-                                                color: AppColors.pauseBg,
-                                                borderRadius: BorderRadius.circular(4),
-                                              ),
-                                              child: const Icon(
-                                                Icons.pause_rounded,
-                                                color: AppColors.pauseAmber,
-                                                size: 16,
-                                              ),
-                                            ),
-                                          ),
-
-                                        const SizedBox(width: 4),
-
-                                        InkWell(
-                                          onTap: isRunning ? () => controller.stopTimer(ongoingTask.id!) : null,
-                                          borderRadius: BorderRadius.circular(4),
-                                          child: Container(
-                                            padding: const EdgeInsets.all(5),
-                                            decoration: BoxDecoration(
-                                              color: isRunning ? AppColors.stopBg : const Color(0xFFF3F4F6),
-                                              borderRadius: BorderRadius.circular(4),
-                                            ),
-                                            child: Icon(
-                                              Icons.stop_rounded,
-                                              color: isRunning ? AppColors.stopGray : AppColors.textMuted,
-                                              size: 16,
-                                            ),
-                                          ),
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerRight,
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    crossAxisAlignment: CrossAxisAlignment.end,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      // Large Monospace Timer
+                                      Text(
+                                        ongoingTask.formattedDuration,
+                                        style: TextStyle(
+                                          fontSize: 17,
+                                          fontWeight: FontWeight.w700,
+                                          fontFamily: 'monospace',
+                                          color: isRunning ? AppColors.primaryGreen : AppColors.textPrimary,
+                                          letterSpacing: 0.5,
                                         ),
-                                      ],
-                                    ),
-                                  ],
+                                      ),
+                                      const SizedBox(height: 2),
+
+                                      // Controls: Play/Pause and Stop
+                                      Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          if (!isRunning)
+                                            InkWell(
+                                              onTap: () => controller.startOrResumeTimer(ongoingTask),
+                                              borderRadius: BorderRadius.circular(4),
+                                              child: Container(
+                                                padding: const EdgeInsets.all(4),
+                                                decoration: BoxDecoration(
+                                                  color: AppColors.playBg,
+                                                  borderRadius: BorderRadius.circular(4),
+                                                ),
+                                                child: const Icon(
+                                                  Icons.play_arrow_rounded,
+                                                  color: AppColors.playGreen,
+                                                  size: 16,
+                                                ),
+                                              ),
+                                            )
+                                          else
+                                            InkWell(
+                                              onTap: () => controller.pauseActiveTimer(),
+                                              borderRadius: BorderRadius.circular(4),
+                                              child: Container(
+                                                padding: const EdgeInsets.all(4),
+                                                decoration: BoxDecoration(
+                                                  color: AppColors.pauseBg,
+                                                  borderRadius: BorderRadius.circular(4),
+                                                ),
+                                                child: const Icon(
+                                                  Icons.pause_rounded,
+                                                  color: AppColors.pauseAmber,
+                                                  size: 16,
+                                                ),
+                                              ),
+                                            ),
+
+                                          const SizedBox(width: 4),
+
+                                          InkWell(
+                                            onTap: isRunning ? () => controller.stopTimer(ongoingTask.id!) : null,
+                                            borderRadius: BorderRadius.circular(4),
+                                            child: Container(
+                                              padding: const EdgeInsets.all(4),
+                                              decoration: BoxDecoration(
+                                                color: isRunning ? AppColors.stopBg : const Color(0xFFF3F4F6),
+                                                borderRadius: BorderRadius.circular(4),
+                                              ),
+                                              child: Icon(
+                                                Icons.stop_rounded,
+                                                color: isRunning ? AppColors.stopGray : AppColors.textMuted,
+                                                size: 16,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ],
                             )

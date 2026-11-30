@@ -404,9 +404,9 @@ class TimeTrackingController extends GetxController {
       }
 
       await windowManager.setResizable(true);
-      await windowManager.setMinimumSize(const Size(300, 110));
-      await windowManager.setMaximumSize(const Size(520, 220));
-      await windowManager.setSize(const Size(340, 120));
+      await windowManager.setMinimumSize(const Size(320, 125));
+      await windowManager.setMaximumSize(const Size(560, 240));
+      await windowManager.setSize(const Size(350, 130));
       await windowManager.setAlwaysOnTop(true);
     } catch (e) {
       debugPrint('Error transitioning to mini mode: $e');

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
+import 'package:tickmark/controllers/time_tracking_controller.dart';
 import 'package:tickmark/models/daily_summary_model.dart';
 import 'package:tickmark/theme/app_theme.dart';
 import 'package:tickmark/widgets/daily_summary_cards.dart';
@@ -7,6 +9,10 @@ import 'package:tickmark/widgets/date_navigation_bar.dart';
 import 'package:tickmark/widgets/mini_tracker_widget.dart';
 
 void main() {
+  setUp(() {
+    Get.reset();
+  });
+
   testWidgets('DailySummaryCards displays summary values correctly', (WidgetTester tester) async {
     final summary = DailySummaryModel(
       workDate: '2026-11-23',
@@ -65,8 +71,11 @@ void main() {
   });
 
   testWidgets('MiniTrackerWidget displays header and controls', (WidgetTester tester) async {
+    Get.testMode = true;
+    Get.put<TimeTrackingController>(TimeTrackingController());
+
     await tester.pumpWidget(
-      MaterialApp(
+      GetMaterialApp(
         theme: AppTheme.lightTheme,
         home: MiniTrackerWidget(
           onExpandToFull: () {},

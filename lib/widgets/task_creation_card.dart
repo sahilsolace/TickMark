@@ -176,9 +176,13 @@ class _TaskCreationCardState extends State<TaskCreationCard> {
                                   ),
                                 ),
                                 const SizedBox(width: 10),
-                                Text(
-                                  proj.projectName,
-                                  style: const TextStyle(fontSize: 13, color: AppColors.textDark),
+                                Expanded(
+                                  child: Text(
+                                    proj.projectName,
+                                    style: const TextStyle(fontSize: 13, color: AppColors.textDark),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                                 ),
                               ],
                             ),
@@ -252,10 +256,11 @@ class _TaskCreationCardState extends State<TaskCreationCard> {
           const SizedBox(height: 12),
 
           // Bottom Controls: Billable / Non-Billable & Add Task Button
-          Row(
-            children: [
-              // Billable / Non-Billable Segment
-              Container(
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final isNarrow = constraints.maxWidth < 280;
+
+              final billableSegment = Container(
                 decoration: BoxDecoration(
                   color: const Color(0xFFF3F4F6),
                   borderRadius: BorderRadius.circular(6),
@@ -276,12 +281,9 @@ class _TaskCreationCardState extends State<TaskCreationCard> {
                     ),
                   ],
                 ),
-              ),
+              );
 
-              const Spacer(),
-
-              // Submit Button
-              ElevatedButton.icon(
+              final submitButton = ElevatedButton.icon(
                 onPressed: _isSubmitting ? null : _submitTask,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primaryGreen,
@@ -300,8 +302,27 @@ class _TaskCreationCardState extends State<TaskCreationCard> {
                   _isSubmitting ? 'Adding...' : 'Add Task',
                   style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
                 ),
-              ),
-            ],
+              );
+
+              if (isNarrow) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Align(alignment: Alignment.centerLeft, child: billableSegment),
+                    const SizedBox(height: 8),
+                    submitButton,
+                  ],
+                );
+              }
+
+              return Row(
+                children: [
+                  billableSegment,
+                  const Spacer(),
+                  submitButton,
+                ],
+              );
+            },
           ),
         ],
       ),
