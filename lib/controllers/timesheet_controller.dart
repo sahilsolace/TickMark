@@ -1,7 +1,7 @@
-import 'package:flutter/foundation.dart';
-import 'package:get/get.dart';
 import 'package:tickmark/models/project_model.dart';
 import 'package:tickmark/services/timesheet_services.dart';
+import 'package:flutter/foundation.dart';
+import 'package:get/get.dart';
 
 class TimesheetController extends GetxController {
   final RxList<ProjectModel> projects = <ProjectModel>[].obs;
