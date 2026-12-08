@@ -29,7 +29,7 @@ class _SettingsDialogState extends State<SettingsDialog> with SingleTickerProvid
 
   // Projects list
   List<ProjectModel> _projects = [];
-  bool _isLoadingProjects = true;
+  bool _isLoadingProjects = false;
 
   // Storage info
   Map<String, dynamic> _storageInfo = {};
@@ -62,28 +62,30 @@ class _SettingsDialogState extends State<SettingsDialog> with SingleTickerProvid
   Future<void> _loadAllData() async {
     await Future.wait([
       _loadCred(),
-      _loadProjects(),
+      _loadProjectsFromCache(),
       _loadStorageInfo(),
     ]);
   }
 
-  Future<void> _loadProjects() async {
+  Future<void> _loadProjectsFromCache() async {
+    if (!mounted) return;
+    final projs = await _dbHelper.getProjects(includeArchived: false);
+    if (!mounted) return;
+    setState(() {
+      _projects = projs;
+      _isLoadingProjects = false;
+    });
+  }
+
+  Future<void> _refreshProjectsFromApi() async {
     if (!mounted) return;
     setState(() => _isLoadingProjects = true);
     try {
       final projs = await TimesheetServices.getProject();
       if (!mounted) return;
-      setState(() {
-        _projects = projs;
-        _isLoadingProjects = false;
-      });
-    } catch (e) {
-      final projs = await _dbHelper.getProjects(includeArchived: false);
-      if (!mounted) return;
-      setState(() {
-        _projects = projs;
-        _isLoadingProjects = false;
-      });
+      setState(() => _projects = projs);
+    } finally {
+      if (mounted) setState(() => _isLoadingProjects = false);
     }
   }
 
@@ -252,7 +254,7 @@ class _SettingsDialogState extends State<SettingsDialog> with SingleTickerProvid
               ],
             ),
             IconButton.filledTonal(
-              onPressed: _isLoadingProjects ? null : _loadProjects,
+              onPressed: _isLoadingProjects ? null : _refreshProjectsFromApi,
               icon: const Icon(Icons.refresh_rounded, size: 18),
               tooltip: 'Refresh projects from server',
               style: IconButton.styleFrom(

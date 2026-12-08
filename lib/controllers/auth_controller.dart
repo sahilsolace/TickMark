@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../screens/login_screen.dart';
 import '../screens/main_screen.dart';
 import '../services/auth_service.dart';
+import '../services/timesheet_services.dart';
 
 class AuthController extends GetxController {
   final emailController = TextEditingController();
@@ -43,7 +44,9 @@ class AuthController extends GetxController {
 
   Future<void> checkLogin() async {
     try {
-      final isLogin = await AuthService.validateSession();
+      // Reuse the saved session locally. Project data is refreshed on login
+      // and only when the user explicitly requests a refresh.
+      final isLogin = await AuthService.hasSavedSession();
       if (isLogin) {
         await loadSavedCredentials();
         Get.offAll(() => const MainScreen());
@@ -76,6 +79,7 @@ class AuthController extends GetxController {
 
       if (success) {
         await loadSavedCredentials();
+        await TimesheetServices.getProject();
         Get.offAll(() => const MainScreen());
       } else {
         Get.snackbar(

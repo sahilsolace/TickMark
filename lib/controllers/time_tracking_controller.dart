@@ -33,6 +33,7 @@ class TimeTrackingController extends GetxController {
 
   Timer? _tickerTimer;
   Timer? _periodicSyncTimer;
+  Future<void>? _periodicSyncInFlight;
 
   // Window geometry preservation
   Size savedFullSize = const Size(840, 680);
@@ -271,7 +272,7 @@ class TimeTrackingController extends GetxController {
   }
 
   /// Pauses the currently active timer.
-  Future<void> pauseActiveTimer() async {
+  Future<void> pauseActiveTimer({bool refreshSummary = true}) async {
     if (activeTaskId.value == null || activeSessionStartTime.value == null) return;
 
     final now = DateTime.now();
@@ -281,6 +282,9 @@ class TimeTrackingController extends GetxController {
     _tickerTimer = null;
     _periodicSyncTimer?.cancel();
     _periodicSyncTimer = null;
+
+    final pendingSync = _periodicSyncInFlight;
+    if (pendingSync != null) await pendingSync;
 
     final entryId = _activeTimeEntryId;
     final taskId = activeTaskId.value;
@@ -314,7 +318,9 @@ class TimeTrackingController extends GetxController {
     }).toList());
 
     // Reload summary to reflect persisted changes
-    dailySummary.value = await _dbHelper.getDailySummary(selectedDateIso);
+    if (refreshSummary) {
+      dailySummary.value = await _dbHelper.getDailySummary(selectedDateIso);
+    }
   }
 
   /// Stops tracking for a task.
@@ -359,11 +365,22 @@ class TimeTrackingController extends GetxController {
 
   void _startPeriodicSync() {
     _periodicSyncTimer?.cancel();
-    // Persist every 10 seconds to guard against crashes or power loss
     _periodicSyncTimer = Timer.periodic(const Duration(seconds: 10), (timer) async {
-      if (_activeTimeEntryId != null && activeSessionStartTime.value != null) {
-        final elapsed = DateTime.now().difference(activeSessionStartTime.value!).inSeconds;
-        await _dbHelper.updateActiveEntryDuration(_activeTimeEntryId!, elapsed);
+      final entryId = _activeTimeEntryId;
+      final startedAt = activeSessionStartTime.value;
+      if (entryId == null || startedAt == null || _periodicSyncInFlight != null) return;
+
+      final write = _dbHelper.updateActiveEntryDuration(
+        entryId,
+        DateTime.now().difference(startedAt).inSeconds,
+      );
+      _periodicSyncInFlight = write;
+      try {
+        await write;
+      } catch (e) {
+        debugPrint('Periodic timer save failed: $e');
+      } finally {
+        if (identical(_periodicSyncInFlight, write)) _periodicSyncInFlight = null;
       }
     });
   }
@@ -431,10 +448,15 @@ class TimeTrackingController extends GetxController {
     viewMode.value = AppViewMode.full;
   }
 
-  /// Clean shutdown helper called before window closes.
+  /// Stops in-memory timers before the window closes. SQLite recovers any
+  /// active time entry on the next launch, so shutdown does not wait on I/O.
+  /// Stops in-memory timers and persists any active time entry before closing.
   Future<void> handleAppClosing() async {
+    _tickerTimer?.cancel();
+    _tickerTimer = null;
+    _periodicSyncTimer?.cancel();
+    _periodicSyncTimer = null;
     if (activeTaskId.value != null) {
-      await pauseActiveTimer();
+      await pauseActiveTimer(refreshSummary: false);
     }
-  }
-}
+  }}

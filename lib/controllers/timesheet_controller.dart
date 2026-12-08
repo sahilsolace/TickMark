@@ -1,4 +1,5 @@
 import 'package:tickmark/models/project_model.dart';
+import 'package:tickmark/database/database_helper.dart';
 import 'package:tickmark/services/timesheet_services.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
@@ -12,7 +13,17 @@ class TimesheetController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    fetchProjects();
+    loadCachedProjects();
+  }
+
+  Future<void> loadCachedProjects() async {
+    try {
+      final cached = await DatabaseHelper.instance.getProjects(includeArchived: false);
+      projects.assignAll(cached);
+      if (projects.isNotEmpty) selectedProject.value ??= projects.first;
+    } catch (e) {
+      debugPrint('Error loading cached projects: $e');
+    }
   }
 
   Future<void> fetchProjects() async {

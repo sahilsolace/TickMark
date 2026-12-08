@@ -103,6 +103,12 @@ class AuthService {
     }
   }
 
+  /// Checks for a locally saved session without making a network request.
+  static Future<bool> hasSavedSession() async {
+    final token = await getToken();
+    return token != null && token.isNotEmpty;
+  }
+
   // GET SAVED USER
   static Future<Map<String, dynamic>?> getUser() async {
     final user = await storage.read(key: userKey);

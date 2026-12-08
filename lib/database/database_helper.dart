@@ -33,6 +33,14 @@ class DatabaseHelper {
     return _database!;
   }
 
+  Future<void> closeDatabase() async {
+    final db = _database;
+    _database = null;
+    if (db != null && db.isOpen) {
+      await db.close();
+    }
+  }
+
   Future<String> getDatabasePath() async {
     final appDir = await getApplicationSupportDirectory();
     final tickMarkDir = Directory(p.join(appDir.path, 'TickMark'));

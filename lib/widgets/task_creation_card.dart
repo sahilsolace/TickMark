@@ -36,7 +36,6 @@ class _TaskCreationCardState extends State<TaskCreationCard> {
   @override
   void initState() {
     super.initState();
-    _timesheetController.fetchProjects();
   }
 
   @override

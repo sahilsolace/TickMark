@@ -4,6 +4,7 @@ import 'package:window_manager/window_manager.dart';
 import '../controllers/time_tracking_controller.dart';
 import '../models/task_model.dart';
 import '../theme/app_colors.dart';
+import '../utils/window_close_helper.dart';
 
 class MiniTrackerWidget extends StatelessWidget {
   final VoidCallback onExpandToFull;
@@ -155,6 +156,7 @@ class MiniTrackerWidget extends StatelessWidget {
                           padding: EdgeInsets.zero,
                           constraints: const BoxConstraints(minWidth: 24, minHeight: 24),
                           onPressed: () => windowManager.close(),
+                          onPressed: () => WindowCloseHelper.requestClose(context),
                         ),
                       ],
                     ),

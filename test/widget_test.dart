@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:tickmark/controllers/time_tracking_controller.dart';
 import 'package:tickmark/models/daily_summary_model.dart';
 import 'package:tickmark/theme/app_theme.dart';
+import 'package:tickmark/utils/window_close_helper.dart';
 import 'package:tickmark/widgets/daily_summary_cards.dart';
 import 'package:tickmark/widgets/date_navigation_bar.dart';
 import 'package:tickmark/widgets/mini_tracker_widget.dart';
@@ -86,5 +87,85 @@ void main() {
     expect(find.text('TickMark'), findsOneWidget);
     expect(find.byIcon(Icons.open_in_full_rounded), findsWidgets);
     expect(find.byIcon(Icons.close), findsOneWidget);
+  });
+
+  testWidgets('CloseConfirmationDialog returns false on No and true on Yes', (WidgetTester tester) async {
+    bool? result;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: ElevatedButton(
+              onPressed: () async {
+                result = await showDialog<bool>(
+                  context: context,
+                  builder: (_) => const CloseConfirmationDialog(hasActiveTimer: true),
+                );
+              },
+              child: const Text('Open'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Close TickMark'), findsOneWidget);
+    expect(find.text('Are you sure you want to close the application?'), findsOneWidget);
+    expect(find.text('Yes'), findsOneWidget);
+    expect(find.text('No'), findsOneWidget);
+
+    await tester.tap(find.text('No'));
+    await tester.pumpAndSettle();
+    expect(result, false);
+
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Yes'));
+    await tester.pumpAndSettle();
+    expect(result, true);
+  });
+
+  testWidgets('CloseConfirmationDialog fits in mini mode size without overflow', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(350, 130);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    bool? result;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: ElevatedButton(
+              onPressed: () async {
+                result = await showDialog<bool>(
+                  context: context,
+                  builder: (_) => const CloseConfirmationDialog(),
+                );
+              },
+              child: const Text('Open'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Are you sure you want to close?'), findsOneWidget);
+    expect(find.text('Yes'), findsOneWidget);
+    expect(find.text('No'), findsOneWidget);
+
+    await tester.tap(find.text('Yes'));
+    await tester.pumpAndSettle();
+    expect(result, true);
   });
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:window_manager/window_manager.dart';
 import '../theme/app_colors.dart';
+import '../utils/window_close_helper.dart';
 
 class CustomHeaderBar extends StatefulWidget {
   final VoidCallback? onOpenSettings;
@@ -183,6 +184,7 @@ class _CustomHeaderBarState extends State<CustomHeaderBar> {
                         onPressed: () async {
                           await windowManager.close();
                         },
+                        onPressed: () => WindowCloseHelper.requestClose(context),
                         visualDensity: VisualDensity.compact,
                       ),
                       const SizedBox(width: 6),
@@ -303,6 +305,7 @@ class _CustomHeaderBarState extends State<CustomHeaderBar> {
                         onPressed: () async {
                           await windowManager.close();
                         },
+                        onPressed: () => WindowCloseHelper.requestClose(context),
                         visualDensity: VisualDensity.compact,
                       ),
                       const SizedBox(width: 6),

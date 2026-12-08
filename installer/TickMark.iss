@@ -1,6 +1,6 @@
 
 #define MyAppName "TickMark"
-#define MyAppVersion "1.0.1"
+#define MyAppVersion "1.0.2"
 #define MyAppPublisher "TickMark"
 #define MyAppExeName "tickmark.exe"
 

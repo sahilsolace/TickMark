@@ -20,7 +20,7 @@ class MainScreen extends StatefulWidget {
   State<MainScreen> createState() => _MainScreenState();
 }
 
-class _MainScreenState extends State<MainScreen> with WindowListener {
+class _MainScreenState extends State<MainScreen> {
   final TimeTrackingController controller = Get.isRegistered<TimeTrackingController>()
       ? Get.find<TimeTrackingController>()
       : Get.put<TimeTrackingController>(TimeTrackingController(), permanent: true);
@@ -28,25 +28,9 @@ class _MainScreenState extends State<MainScreen> with WindowListener {
   final ScrollController _scrollController = ScrollController();
 
   @override
-  void initState() {
-    TimesheetServices.getProject();
-    super.initState();
-    windowManager.addListener(this);
-    controller.initialize();
-  }
-
-  @override
   void dispose() {
-    windowManager.removeListener(this);
     _scrollController.dispose();
     super.dispose();
-  }
-
-  @override
-  void onWindowClose() async {
-    // Gracefully persist active timer before closing
-    await controller.handleAppClosing();
-    await windowManager.destroy();
   }
 
   void _openSettings() {

@@ -4,7 +4,6 @@ import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../database/database_helper.dart';
 import 'package:tickmark/models/project_model.dart';
-import '../services/timesheet_services.dart';
 import 'auth_controller.dart';
 
 class SettingsController extends GetxController {
@@ -45,12 +44,10 @@ class SettingsController extends GetxController {
   Future<void> loadProjects() async {
     isLoadingProjects.value = true;
     try {
-      final list = await TimesheetServices.getProject();
+      final list = await _dbHelper.getProjects(includeArchived: false);
       projects.assignAll(list);
     } catch (e) {
-      debugPrint('Error loading projects in SettingsController: $e');
-      final localList = await _dbHelper.getProjects(includeArchived: false);
-      projects.assignAll(localList);
+      debugPrint('Error loading cached projects in SettingsController: $e');
     } finally {
       isLoadingProjects.value = false;
     }

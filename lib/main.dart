@@ -7,6 +7,7 @@ import 'controllers/timesheet_controller.dart';
 import 'database/database_helper.dart';
 import 'screens/login_screen.dart';
 import 'theme/app_theme.dart';
+import 'utils/window_close_helper.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -47,7 +48,30 @@ Future<void> main() async {
 }
 
 class TickMarkApp extends StatelessWidget {
+class TickMarkApp extends StatefulWidget {
   const TickMarkApp({super.key});
+
+  @override
+  State<TickMarkApp> createState() => _TickMarkAppState();
+}
+
+class _TickMarkAppState extends State<TickMarkApp> with WindowListener {
+  @override
+  void initState() {
+    super.initState();
+    windowManager.addListener(this);
+  }
+
+  @override
+  void dispose() {
+    windowManager.removeListener(this);
+    super.dispose();
+  }
+
+  @override
+  void onWindowClose() {
+    WindowCloseHelper.requestClose();
+  }
 
   @override
   Widget build(BuildContext context) {
